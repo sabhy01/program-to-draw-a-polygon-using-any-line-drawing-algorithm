@@ -1,0 +1,54 @@
+import matplotlib.pyplot as plt
+
+def bresenham_line(x1, y1, x2, y2):
+    points = []
+    dx = abs(x2 - x1)
+    dy = abs(y2 - y1)
+    x, y = x1, y1
+    sx = 1 if x2 > x1 else -1
+    sy = 1 if y2 > y1 else -1
+
+    if dx > dy:
+        p = 2*dy - dx
+        for i in range(dx):
+            points.append((x, y))
+            if p >= 0:
+                y += sy
+                p -= 2*dx
+            x += sx
+            p += 2*dy
+    else:
+        p = 2*dx - dy
+        for i in range(dy):
+            points.append((x, y))
+            if p >= 0:
+                x += sx
+                p -= 2*dy
+            y += sy
+            p += 2*dx
+    points.append((x2, y2))
+    return points
+
+def draw_polygon(vertices):
+    all_points = []
+    n = len(vertices)
+    for i in range(n):
+        x1, y1 = vertices[i]
+        x2, y2 = vertices[(i + 1) % n]  # connect last point to first
+        all_points.extend(bresenham_line(x1, y1, x2, y2))
+    return all_points
+
+# Example: A pentagon
+vertices = [(2, 2), (6, 2), (7, 5), (4, 8), (1, 5)]
+points = draw_polygon(vertices)
+
+# ---- Plot ----
+x_coords, y_coords = zip(*points)
+plt.figure(figsize=(6,6))
+plt.plot(x_coords, y_coords, 'ro-')
+plt.title("Polygon Drawing using Bresenham's Line Algorithm")
+plt.xlabel("X-axis")
+plt.ylabel("Y-axis")
+plt.grid(True)
+plt.axis('equal')
+plt.show()
